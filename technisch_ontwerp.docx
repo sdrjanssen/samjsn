@@ -1,0 +1,267 @@
+# Contents {#contents .TOC-Heading}
+
+[Inleiding [2](#inleiding)](#inleiding)
+
+[Probleembeschrijving [2](#probleembeschrijving)](#probleembeschrijving)
+
+[Het probleem [2](#het-probleem)](#het-probleem)
+
+[De oplossing [2](#de-oplossing)](#de-oplossing)
+
+[User Stories [3](#user-stories)](#user-stories)
+
+[System Stories [3](#system-stories)](#system-stories)
+
+[Functionele en Niet-functionele Eisen
+[4](#functionele-en-niet-functionele-eisen)](#functionele-en-niet-functionele-eisen)
+
+[Functionele Eisen [4](#functionele-eisen)](#functionele-eisen)
+
+[Niet-functionele Eisen
+[4](#niet-functionele-eisen)](#niet-functionele-eisen)
+
+[Klassendiagram [5](#klassendiagram)](#klassendiagram)
+
+[Sequentiediagrammen [6](#sequentiediagrammen)](#sequentiediagrammen)
+
+[Sequentiediagram 1: Klant en Auto Toevoegen
+[6](#_Toc214576581)](#_Toc214576581)
+
+[Sequentiediagram 2: Bon Genereren [7](#_Toc214576582)](#_Toc214576582)
+
+[Conclusie [8](#conclusie)](#conclusie)
+
+# Inleiding
+
+Dit technisch ontwerp beschrijft de ontwikkeling van een web-API voor
+een autogarage. Het oude systeem met papieren bonnetjes wordt vervangen
+door een digitaal systeem. Dit document legt uit hoe de applicatie wordt
+opgezet en welke technieken worden gebruikt.
+
+De applicatie wordt gebouwd met Spring Boot en gebruikt een PostgreSQL
+database. Voor beveiliging wordt JWT authenticatie toegepast.
+
+# Probleembeschrijving
+
+##  Het probleem
+
+De autogarage werkt momenteel met handgeschreven briefjes voor
+reparaties. Dit zorgt voor verschillende problemen:
+
+Briefjes zijn vaak onleesbaar
+
+-   Fouten bij het maken van bonnen
+
+-   Geen digitaal overzicht van klanten
+
+-   Verlies van belangrijke informatie
+
+##  De oplossing
+
+Een digitale web-API die de volgende voordelen biedt:
+
+-   Alle gegevens digitaal opgeslagen
+
+-   Automatische bonnengeneratie
+
+-   Verschillende gebruikersrechten
+
+-   Overzichtelijke administratie
+
+# User Stories
+
+US1: Authenticatie
+
+-   Als medewerker
+
+-   Wil ik kunnen inloggen
+
+-   Zodat ik toegang krijg tot het systeem met de juiste rechten
+
+US2: Klanten en Auto\'s Beheren
+
+-   Als kassamedewerker
+
+-   Wil ik klanten en hun auto\'s kunnen toevoegen
+
+-   Zodat we een overzicht hebben van alle klanten
+
+US3: Keuringen Uitvoeren
+
+-   Als monteur
+
+-   Wil ik keuringen kunnen registreren
+
+-   Zodat we weten welke auto\'s goedgekeurd zijn
+
+US4: Bonnen Genereren
+
+-   Als kassamedewerker
+
+-   Wil ik automatisch bonnen kunnen maken
+
+-   Zodat klanten direct kunnen betalen
+
+# System Stories
+
+SS1: Authenticatie Systeem\
+Het systeem moet gebruikers kunnen authentiseren met JWT-tokens en
+verschillende rollen toekennen (KASSAMEDEWERKER en MONTEUR).
+
+SS2: Klantbeheer Systeem\
+Het systeem moet klanten kunnen opslaan met naam, telefoonnummer en
+email, en deze kunnen koppelen aan hun auto\'s.
+
+SS3: Keuringsbeheer Systeem\
+Het systeem moet keuringen kunnen registreren per auto, inclusief
+tekortkomingen en de status (goedgekeurd/afgekeurd).
+
+SS4: Bonnengeneratie Systeem\
+Het systeem moet automatisch bonnen kunnen genereren op basis van
+uitgevoerde reparaties, inclusief btw-berekening.
+
+# Functionele en Niet-functionele Eisen
+
+##  Functionele Eisen
+
+  --------------------------------------------------------------------------
+  **ID**   **Beschrijving**                                 **Prioriteit**
+  -------- ------------------------------------------------ ----------------
+  FE01     Als gebruiker kan ik mij registreren met         Must
+           gebruikersnaam en wachtwoord                     
+
+  FE02     Als gebruiker kan ik inloggen met mijn gegevens  Must
+
+  FE03     Als gebruiker krijg ik een JWT token na          Must
+           succesvol inloggen                               
+
+  FE04     Als kassamedewerker kan ik een nieuwe klant      Must
+           toevoegen                                        
+
+  FE05     Als kassamedewerker kan ik klantgegevens         Must
+           wijzigen                                         
+
+  FE06     Als kassamedewerker kan ik alle klanten bekijken Must
+
+  FE07     Als kassamedewerker kan ik een klant verwijderen Should
+
+  FE08     Als kassamedewerker kan ik een auto toevoegen    Must
+           aan een klant                                    
+
+  FE09     Als kassamedewerker kan ik autopapieren uploaden Must
+
+  FE10     Als medewerker kan ik autopapieren downloaden    Must
+
+  FE11     Als medewerker kan ik alle auto\'s van een klant Must
+           bekijken                                         
+
+  FE12     Als monteur kan ik een keuring aanmaken          Must
+
+  FE13     Als monteur kan ik tekortkomingen toevoegen aan  Must
+           een keuring                                      
+
+  FE14     Als monteur kan ik de status van een keuring     Must
+           updaten                                          
+
+  FE15     Als medewerker kan ik alle keuringen van een     Should
+           auto bekijken                                    
+
+  FE16     Als monteur kan ik een reparatie starten         Must
+
+  FE17     Als monteur kan ik handelingen toevoegen aan een Must
+           reparatie                                        
+
+  FE18     Als monteur kan ik de status van een reparatie   Must
+           updaten                                          
+
+  FE19     Als medewerker kan ik reparatiedetails bekijken  Should
+
+  FE20     Als kassamedewerker kan ik een bon genereren     Must
+           voor een reparatie                               
+
+  FE21     Als kassamedewerker kan ik een reparatie als     Must
+           betaald markeren                                 
+
+  FE22     Als kassamedewerker kan ik BTW automatisch laten Must
+           berekenen                                        
+
+  FE23     Als kassamedewerker kan ik de totaalprijs zien   Must
+           inclusief keuring                                
+
+  FE24     Als kassamedewerker kan ik PDF bestanden         Must
+           uploaden                                         
+
+  FE25     Als medewerker kan ik PDF bestanden downloaden   Must
+  --------------------------------------------------------------------------
+
+## Niet-functionele Eisen
+
+  ---------------------------------------------------------------------------
+  **ID**   **Beschrijving**                                 **Type**
+  -------- ------------------------------------------------ -----------------
+  NFE01    Het systeem moet binnen 2 seconden reageren      Performance
+
+  NFE02    Wachtwoorden moeten versleuteld worden           Security
+           opgeslagen                                       
+
+  NFE03    Het systeem moet 100 gelijktijdige gebruikers    Performance
+           aankunnen                                        
+
+  NFE04    De API moet RESTful zijn                         Design
+
+  NFE05    Het systeem moet 99% van de tijd beschikbaar     Reliability
+           zijn                                             
+
+  NFE06    Alleen geautoriseerde gebruikers mogen bij       Security
+           bepaalde endpoints                               
+
+  NFE07    Het systeem moet makkelijk uit te breiden zijn   Maintainability
+
+  NFE08    Alle acties moeten gelogd worden                 Security
+
+  NFE09    Het systeem moet SQL-injectie voorkomen          Security
+
+  NFE10    Bestanden mogen maximaal 5MB groot zijn          Constraint
+  ---------------------------------------------------------------------------
+
+# Klassendiagram
+
+![](media/image1.png){width="5.891666666666667in"
+height="7.321443569553805in"}
+
+Figuur , Klassendiagram
+
+Relaties:
+
+-   Een Klant heeft meerdere Auto\'s (1:N)
+
+-   Een Auto heeft meerdere Keuringen (1:N)
+
+-   Een Auto heeft meerdere Reparaties (1:N)
+
+-   Een Keuring heeft meerdere Tekortkomingen (1:N)
+
+-   Een Reparatie heeft meerdere Reparatiehandelingen (1:N)
+
+# Sequentiediagrammen
+
+## ![](media/image2.png){width="7.628472222222222in" height="5.383333333333334in"}Sequentiediagram 1: Klant en Auto Toevoegen
+
+Dit diagram laat zien hoe een kassamedewerker een nieuwe klant toevoegt
+en daarna een auto aan deze klant koppelt.
+
+## ![](media/image3.png){width="7.629861111111111in" height="5.383333333333334in"}Sequentiediagram 2: Bon Genereren
+
+Dit diagram toont het proces van het genereren van een bon voor een
+voltooide reparatie.
+
+De diagrammen zijn ook te bekijken via de volgende link op Figma:
+
+<https://www.figma.com/design/yMgaW1vUHYhgA80bBs5l4q/Diagrammen-BA?node-id=6-426&t=mYHBAQVTht9YctPU-1>
+
+# Conclusie
+
+Dit technisch ontwerp beschrijft een simpele maar complete oplossing
+voor het digitaliseren van de autogarage administratie. Het systeem
+gebruikt Spring Boot met JWT authenticatie en biedt verschillende
+functionaliteiten voor verschillende gebruikersrollen.
