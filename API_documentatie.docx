@@ -1,0 +1,309 @@
+# Contents {#contents .TOC-Heading}
+
+[Inleiding [2](#inleiding)](#inleiding)
+
+[Gebruik van de API [2](#gebruik-van-de-api)](#gebruik-van-de-api)
+
+[Base URL [2](#_Toc214582758)](#_Toc214582758)
+
+[Authenticatie [2](#authenticatie)](#authenticatie)
+
+[Test gebruikers [2](#test-gebruikers)](#test-gebruikers)
+
+[Postman collectie [2](#postman-collectie)](#postman-collectie)
+
+[Endpoints overzicht [3](#endpoints-overzicht)](#endpoints-overzicht)
+
+[Authenticatie (Geen token nodig)
+[3](#authenticatie-geen-token-nodig)](#authenticatie-geen-token-nodig)
+
+[KASSAMEDEWERKER endpoints (Token nodig)
+[3](#kassamedewerker-endpoints-token-nodig)](#kassamedewerker-endpoints-token-nodig)
+
+[MONTEUR endpoints (Token nodig)
+[5](#monteur-endpoints-token-nodig)](#monteur-endpoints-token-nodig)
+
+[Gedeelde endpoints (KASSAMEDEWERKER + MONTEUR)
+[6](#gedeelde-endpoints-kassamedewerker-monteur)](#gedeelde-endpoints-kassamedewerker-monteur)
+
+[Foutmeldingen [6](#foutmeldingen)](#foutmeldingen)
+
+[Beperkingen [6](#beperkingen)](#beperkingen)
+
+# Inleiding
+
+Deze API is gemaakt voor een autogarage om het probleem van
+handgeschreven briefjes op te lossen. De API kan klanten beheren,
+auto\'s registreren, keuringen uitvoeren en bonnen maken.
+
+Functionaliteiten:
+
+-   Inloggen en registreren
+
+-   Klanten en auto\'s toevoegen
+
+-   Keuringen met tekortkomingen
+
+-   Bonnen genereren
+
+# Gebruik van de API
+
+[]{#_Toc214582758 .anchor}Base URL\
+\
+<http://localhost:8080>
+
+## Authenticatie
+
+Na het inloggen verschijnt er een JWT token. Deze moet worden
+meegestuurd bij elke request:
+
+Authorization: Bearer \[jouw-token-hier\]
+
+## Test gebruikers 
+
+  -----------------------------------------------------------------------
+  **Gebruiker**     **Wachtwoord**          **Rol**
+  ----------------- ----------------------- -----------------------------
+  kassa01           wachtwoord123           KASSAMEDEWERKER
+
+  monteur01         wachtwoord123           MONTEUR
+  -----------------------------------------------------------------------
+
+#  Postman collectie
+
+De Postman collectie is meegeleverd als:
+Collection_BA_samjsn.postman_collection.json
+
+Hoe te gebruiken:
+
+1.  Import het bestand in Postman
+
+2.  Login eerst via /auth/login
+
+3.  Kopieer de token
+
+4.  Gebruik de token bij andere requests
+
+# Endpoints overzicht
+
+## Authenticatie (Geen token nodig)
+
+**POST /auth/register\
+**Registreer nieuwe gebruiker
+
+{
+
+\"gebruikersnaam\": \"test\",
+
+\"wachtwoord\": \"test123\",
+
+\"email\": \"test@test.nl\",
+
+\"rol\": \"KASSAMEDEWERKER\"
+
+}
+
+**POST /auth/login\
+**Login gebruiker
+
+{
+
+\"gebruikersnaam\": \"kassa01\",
+
+\"wachtwoord\": \"wachtwoord123\"
+
+}
+
+Response: JWT token
+
+## KASSAMEDEWERKER endpoints (Token nodig)
+
+**POST /api/klanten\
+**Nieuwe klant maken
+
+{
+
+\"naam\": \"Jan Jansen\",
+
+\"telefoonnummer\": \"0612345678\",
+
+\"email\": \"jan@test.nl\"
+
+}
+
+**GET /api/klanten\
+**Alle klanten ophalen
+
+**GET /api/klanten/{id}\
+**Klant ophalen met id
+
+**PUT /api/klanten/{id}\
+**Klant updaten
+
+{
+
+\"naam\": \"Jan Pietersen\",
+
+\"telefoonnummer\": \"0687654321\",
+
+\"email\": \"jan.p@test.nl\"
+
+}
+
+**DELETE /api/klanten/{id}\
+**Klant verwijderen
+
+**POST /api/autos**\
+Auto toevoegen
+
+{
+
+\"kenteken\": \"AA-11-BB\",
+
+\"merk\": \"Toyota\",
+
+\"model\": \"Corolla\",
+
+\"bouwjaar\": 2020,
+
+\"klantId\": 1
+
+}
+
+**POST /api/autos/{id}/upload\
+**Autopapieren uploaden (PDF bestand)
+
+-   Multipart form data
+
+-   Field name: file
+
+**\
+GET /api/autos/{id}/download\
+**Autopapieren downloaden
+
+**\
+GET /api/bonnen/reparatie/{id}\
+**Bon genereren voor reparatie
+
+**\
+PUT /api/bonnen/reparatie/{id}/betaald\
+**Reparatie als betaald markeren
+
+## MONTEUR endpoints (Token nodig)
+
+**\
+POST /api/keuringen\
+**Nieuwe keuring maken
+
+{
+
+\"autoId\": 1,
+
+\"keuringsdatum\": \"2025-01-20\",
+
+\"goedgekeurd\": false,
+
+\"prijs\": 45.0
+
+}
+
+**\
+POST /api/keuringen/{id}/tekortkomingen\
+**Tekortkoming toevoegen
+
+{
+
+\"beschrijving\": \"Remmen versleten\",
+
+\"geschatteKosten\": 250.00
+
+}
+
+**\
+PUT /api/keuringen/{id}/status\
+**Keuring goedkeuren/afkeuren
+
+{
+
+\"goedgekeurd\": true
+
+}
+
+**\
+POST /api/reparaties\
+**Reparatie starten
+
+{
+
+\"autoId\": 1,
+
+\"startdatum\": \"2025-01-20\",
+
+\"status\": \"IN_BEHANDELING\"
+
+}
+
+**\
+POST /api/reparaties/{id}/handelingen\
+**Handeling toevoegen
+
+{
+
+\"naam\": \"Remmen vervangen\",
+
+\"prijs\": 250.00
+
+}
+
+**PUT /api/reparaties/{id}/status\
+**Status updaten
+
+{
+
+\"status\": \"VOLTOOID\"
+
+}
+
+## Gedeelde endpoints (KASSAMEDEWERKER + MONTEUR)
+
+**GET /api/autos\
+**Alle auto\'s ophalen
+
+**GET /api/autos/{id}\
+**Auto met id ophalen
+
+**GET /api/autos/klant/{klantId}\
+**Auto\'s van klant ophalen
+
+**GET /api/keuringen/auto/{autoId}\
+**Keuringen van auto ophalen
+
+**GET /api/reparaties/{id}\
+**Reparatie details ophalen
+
+**GET /api/reparaties/auto/{autoId}\
+**Reparaties van auto ophalen
+
+# Foutmeldingen
+
+Als er iets fout gaat komt er een error response:
+
+{
+
+\"timestamp\": \"2025-01-20T10:15:30\",
+
+\"status\": 400,
+
+\"error\": \"Bad Request\",
+
+\"message\": \"Klant niet gevonden\"
+
+}
+
+# Beperkingen
+
+-   JWT tokens zijn 24 uur geldig
+
+-   Bestanden max 5MB
+
+-   Geen wachtwoord reset functie

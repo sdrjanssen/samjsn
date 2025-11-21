@@ -1,0 +1,271 @@
+# Contents {#contents .TOC-Heading}
+
+[Inleiding [2](#inleiding)](#inleiding)
+
+[Technische Implementatiekeuzes
+[2](#technische-implementatiekeuzes)](#technische-implementatiekeuzes)
+
+[Gebruik van DTO\'s voor alle data transfer
+[2](#gebruik-van-dtos-voor-alle-data-transfer)](#gebruik-van-dtos-voor-alle-data-transfer)
+
+[JWT tokens voor authenticatie in plaats van sessions
+[2](#jwt-tokens-voor-authenticatie-in-plaats-van-sessions)](#jwt-tokens-voor-authenticatie-in-plaats-van-sessions)
+
+[BCrypt voor wachtwoord encryptie
+[3](#bcrypt-voor-wachtwoord-encryptie)](#bcrypt-voor-wachtwoord-encryptie)
+
+[Aparte Service laag tussen Controller en Repository
+[3](#aparte-service-laag-tussen-controller-en-repository)](#aparte-service-laag-tussen-controller-en-repository)
+
+[PostgreSQL als database in plaats van H2
+[3](#postgresql-als-database-in-plaats-van-h2)](#postgresql-als-database-in-plaats-van-h2)
+
+[Limitaties en Doorontwikkelingen
+[4](#limitaties-en-doorontwikkelingen)](#limitaties-en-doorontwikkelingen)
+
+[Geen onderdelen/voorraad beheer
+[4](#geen-onderdelenvoorraad-beheer)](#geen-onderdelenvoorraad-beheer)
+
+[Geen email notificaties
+[4](#geen-email-notificaties)](#geen-email-notificaties)
+
+[Geen rapportage functionaliteit
+[4](#geen-rapportage-functionaliteit)](#geen-rapportage-functionaliteit)
+
+[Basis error handling [5](#basis-error-handling)](#basis-error-handling)
+
+[Geen frontend applicatie
+[5](#geen-frontend-applicatie)](#geen-frontend-applicatie)
+
+[GitHub Repository [5](#github-repository)](#github-repository)
+
+[Conclusie [6](#conclusie)](#conclusie)
+
+# Inleiding
+
+In dit document verantwoord ik de technische keuzes die ik heb gemaakt
+tijdens het ontwikkelen van de autogarage web-API. Ook beschrijf ik
+welke limitaties het systeem heeft en wat mogelijke verbeteringen zijn
+voor de toekomst.
+
+# Technische Implementatiekeuzes
+
+## Gebruik van DTO\'s voor alle data transfer
+
+Keuze:\
+Ik heb ervoor gekozen om voor alle communicatie tussen de controller en
+service laag gebruik te maken van DTO\'s (Data Transfer Objects) in
+plaats van de entity objecten direct door te geven.
+
+Waarom:\
+Dit heb ik gedaan omdat ik zo de database entities kan afschermen van de
+buitenwereld. Als ik later iets in de database wil veranderen, hoef ik
+alleen de service laag aan te passen en niet alle controllers. Ook
+voorkom ik zo dat gevoelige informatie zoals wachtwoorden per ongeluk
+naar de frontend worden gestuurd.
+
+Reflectie:\
+Achteraf gezien was dit een goede keuze, maar het maakte wel dat ik veel
+extra classes moest schrijven. Voor elke entity heb ik nu ook een DTO
+class. Dit is veel extra code, maar het maakt de applicatie wel veiliger
+en makkelijker aan te passen.
+
+## JWT tokens voor authenticatie in plaats van sessions 
+
+Keuze:\
+Voor de beveiliging heb ik JWT (JSON Web Tokens) gebruikt in plaats van
+traditionele server-side sessions.
+
+Waarom:\
+JWT tokens zijn stateless, wat betekent dat de server geen sessie
+informatie hoeft op te slaan. Dit maakt het makkelijker om de applicatie
+te schalen omdat elke server request kan afhandelen zonder een centrale
+sessie store. Ook is het makkelijker voor een frontend applicatie om de
+token op te slaan en mee te sturen.
+
+Reflectie:\
+Het implementeren van JWT was lastiger dan ik dacht. Vooral het goed
+instellen van de secret key en expiration time kostte tijd. Ook moet de
+frontend developer de token goed opslaan, wat een extra
+verantwoordelijkheid is. Maar het voordeel is wel dat de API nu volledig
+stateless is.
+
+## BCrypt voor wachtwoord encryptie
+
+Keuze:\
+Ik heb BCrypt gebruikt voor het hashen van wachtwoorden met een strength
+van 10.
+
+Waarom:\
+BCrypt is een bewezen veilige methode voor wachtwoord hashing. Het is
+langzaam (wat goed is tegen brute force attacks) en gebruikt automatisch
+een salt. De strength van 10 is de standaard waarde die een goede balans
+geeft tussen veiligheid en performance.
+
+Reflectie:\
+Dit werkte goed, maar ik had wel problemen met de test data in data.sql.
+De BCrypt hash die ik daar had gezet klopte niet altijd. Uiteindelijk
+heb ik een online BCrypt generator gebruikt om de juiste hash te maken.
+Voor een productie omgeving zou ik een hogere strength overwegen (12 of
+13) voor extra veiligheid.
+
+## Aparte Service laag tussen Controller en Repository
+
+Keuze:\
+Ik heb een aparte service laag gemaakt tussen de controllers en
+repositories, ook al zou je voor simpele CRUD operaties direct vanuit de
+controller naar de repository kunnen gaan.
+
+Waarom:\
+De service laag geeft me een plek om business logica te zetten die niet
+in de controller thuishoort. Bijvoorbeeld het berekenen van BTW bij het
+genereren van een bon. Ook maakt het testen makkelijker omdat ik de
+service laag apart kan testen zonder de web laag.
+
+Reflectie:\
+Voor sommige simpele operaties zoals getAllKlanten() voelt de service
+laag als overkill omdat die alleen maar doorgeeft naar de repository.
+Maar voor complexere operaties zoals het genereren van bonnen is het
+heel handig. Het maakt de code ook meer gestructureerd en
+professioneler.
+
+## PostgreSQL als database in plaats van H2
+
+Keuze:\
+Ik gebruik PostgreSQL als database in plaats van de ingebouwde H2
+database van Spring Boot.
+
+Waarom:\
+PostgreSQL is een echte productie database die ook in het echt gebruikt
+wordt. H2 is handig voor testen maar niet geschikt voor productie. Door
+direct met PostgreSQL te werken weet ik zeker dat alles werkt zoals het
+in productie ook zou werken.
+
+Reflectie:\
+Het nadeel was dat ik PostgreSQL moest installeren en configureren, wat
+extra setup tijd kostte. Ook moet iedereen die mijn project wil draaien
+PostgreSQL installeren. Voor development had H2 misschien makkelijker
+geweest, maar nu heb ik wel ervaring met een echte database.
+
+# Limitaties en Doorontwikkelingen
+
+## Geen onderdelen/voorraad beheer
+
+Limitatie:\
+Het systeem houdt geen rekening met onderdelen en voorraad. In de
+oorspronkelijke opdracht stond dit als optioneel maar in een echt
+systeem zou dit wel belangrijk zijn.
+
+Mogelijke doorontwikkeling:\
+Een Onderdeel entity toevoegen met voorraadaantallen. Bij elke reparatie
+zou het systeem dan automatisch de voorraad kunnen bijwerken. Ook zou
+het systeem kunnen waarschuwen als onderdelen bijna op zijn.
+
+Reflectie:\
+Ik heb dit bewust weggelaten om het project 'simpel' te houden, maar
+voor een echte garage zou dit essentieel zijn. Het zou relatief
+makkelijk toe te voegen zijn met een nieuwe entity en service.
+
+##  Geen email notificaties 
+
+Limitatie:\
+Het systeem stuurt geen automatische emails naar klanten, bijvoorbeeld
+wanneer hun auto klaar is.
+
+Mogelijke doorontwikkeling:\
+Een email service toevoegen met Spring Mail. Bij statuswijzigingen van
+reparaties zou automatisch een email naar de klant kunnen gaan. Ook
+herinneringen voor APK keuringen zouden handig zijn.
+
+Reflectie:\
+Email functionaliteit zou het systeem veel gebruiksvriendelijker maken.
+Het is technisch niet heel moeilijk om toe te voegen met Spring Mail,
+maar ik had geen tijd meer. Ook zou je een SMTP server moeten
+configureren wat extra setup is.
+
+## Geen rapportage functionaliteit 
+
+Limitatie:\
+Er is geen mogelijkheid om rapporten te genereren, bijvoorbeeld
+maandomzetten of populaire reparaties.
+
+Mogelijke doorontwikkeling:\
+Een rapportage module toevoegen die PDF of Excel rapporten kan
+genereren. Dit zou management inzicht geven in de prestaties van de
+garage.
+
+Reflectie:\
+Voor een echte business zijn rapporten essentieel. Je zou Apache POI
+kunnen gebruiken voor Excel of iText voor PDF generatie. Dit was te
+complex voor deze opdracht maar zou een logische volgende stap zijn.
+
+## Basis error handling
+
+Limitatie:\
+De error handling is heel basis. Alle exceptions geven een
+RuntimeException met een simpele message.
+
+Mogelijke doorontwikkeling:\
+Custom exception classes maken voor verschillende soorten fouten
+(NotFoundException, ValidationException, etc). Ook betere error messages
+voor de gebruiker met error codes.
+
+Reflectie:\
+De huidige oplossing werkt maar is niet heel professioneel. Met custom
+exceptions zou je veel specifiekere error handling kunnen doen. Ook zou
+logging toegevoegd moeten worden om problemen te kunnen debuggen.
+
+## Geen frontend applicatie
+
+**\
+**Limitatie:\
+Er is alleen een API, geen gebruikersinterface. Alles moet via Postman
+getest worden.
+
+Mogelijke doorontwikkeling:\
+Een React of Angular frontend bouwen die de API gebruikt. Dit zou het
+systeem veel gebruiksvriendelijker maken voor niet-technische
+gebruikers.
+
+Reflectie:\
+Een frontend was buiten de scope van deze backend opdracht, maar zou het
+systeem compleet maken. De API is wel zo gebouwd dat een frontend
+developer er makkelijk mee kan werken door het gebruik van standaard
+REST conventies en JWT authenticatie.
+
+# GitHub Repository
+
+Het project is beschikbaar op GitHub:
+
+Repository URL: <https://github.com/sdrjanssen/samjsn>
+
+De repository bevat:
+
+-   Alle broncode van het project
+
+-   README met installatiehandleiding
+
+-   Postman collection voor het testen van endpoints
+
+-   data.sql met test data
+
+De repository staat op public zodat het beoordeeld kan worden.
+
+# Conclusie
+
+Dit project was een goede oefening in het bouwen van een complete REST
+API met Spring Boot. Ik heb veel geleerd over authenticatie, database
+design en het structureren van een applicatie in lagen.
+
+De grootste uitdaging was het opzetten van JWT authenticatie en het
+correct hashen van wachtwoorden. Ook het maken van unit tests was nieuw
+voor mij maar heel leerzaam.
+
+Als ik het project opnieuw zou doen, zou ik vanaf het begin meer
+aandacht besteden aan error handling en logging. Ook zou ik eerder
+beginnen met testen zodat ik niet achteraf alle tests hoef te schrijven.
+
+Over het algemeen ben ik tevreden met het resultaat. De applicatie doet
+wat het moet doen en de code is redelijk clean en gestructureerd. Het is
+een goede basis die makkelijk uitgebreid kan worden met extra
+functionaliteit.
