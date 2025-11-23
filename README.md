@@ -59,7 +59,7 @@ cd samjsn
 ```
 
 ### Stap 2: Database opzetten
-1. Installeer PostgreSQL indien nog niet geÃ¯nstalleerd
+1. Installeer PostgreSQL indien nog niet geïnstalleerd
 2. Maak een nieuwe database aan:
 ```sql
 CREATE DATABASE autogarage_db;
@@ -112,27 +112,27 @@ De applicatie gebruikt PostgreSQL als database. Bij het opstarten worden automat
 
 ```
 samjsn/
-â”œâ”€â”€ src/
-â”‚   â”œâ”€â”€ main/
-â”‚   â”‚   â”œâ”€â”€ java/
-â”‚   â”‚   â”‚   â””â”€â”€ com/
-â”‚   â”‚   â”‚       â””â”€â”€ samjsn/
-â”‚   â”‚   â”‚           â”œâ”€â”€ config/             # Security en JWT configuratie
-â”‚   â”‚   â”‚           â”œâ”€â”€ controller/         # REST controllers
-â”‚   â”‚   â”‚           â”œâ”€â”€ dto/               # Data Transfer Objects
-â”‚   â”‚   â”‚           â”œâ”€â”€ exception/         # Custom exceptions en handlers
-â”‚   â”‚   â”‚           â”œâ”€â”€ model/             # JPA Entity classes
-â”‚   â”‚   â”‚           â”œâ”€â”€ repository/        # JPA Repository interfaces
-â”‚   â”‚   â”‚           â”œâ”€â”€ service/           # Business logic services
-â”‚   â”‚   â”‚           â””â”€â”€ SamjsnApplication.java
-â”‚   â”‚   â””â”€â”€ resources/
-â”‚   â”‚       â”œâ”€â”€ application.properties     # Configuratie bestand
-â”‚   â”‚       â””â”€â”€ data.sql                  # InitiÃ«le test data
-â”‚   â””â”€â”€ test/
-â”‚       â””â”€â”€ java/                         # Unit en integratie tests
-â”œâ”€â”€ pom.xml                               # Maven dependencies
-â”œâ”€â”€ README.md                             # Dit bestand
-â””â”€â”€ Collection__BA_samjsn_postman_collection.json # Postman collectie
+├── src/
+│   ├── main/
+│   │   ├── java/
+│   │   │   └── com/
+│   │   │       └── samjsn/
+│   │   │           ├── config/             # Security en JWT configuratie
+│   │   │           ├── controller/         # REST controllers
+│   │   │           ├── dto/               # Data Transfer Objects
+│   │   │           ├── exception/         # Custom exceptions en handlers
+│   │   │           ├── model/             # JPA Entity classes
+│   │   │           ├── repository/        # JPA Repository interfaces
+│   │   │           ├── service/           # Business logic services
+│   │   │           └── SamjsnApplication.java
+│   │   └── resources/
+│   │       ├── application.properties     # Configuratie bestand
+│   │       └── data.sql                  # Initiële test data
+│   └── test/
+│       └── java/                         # Unit en integratie tests
+├── pom.xml                               # Maven dependencies
+├── README.md                             # Dit bestand
+└── Collection__BA_samjsn_postman_collection.json # Postman collectie
 ```
 
 ## API Endpoints
@@ -179,7 +179,7 @@ samjsn/
 
 ## Gebruikersrollen
 
-Het systeem kent 2 actieve rollen (de 3e rol BACKOFFICE is optioneel en niet geÃ¯mplementeerd):
+Het systeem kent 2 actieve rollen (de 3e rol BACKOFFICE is optioneel en niet geïmplementeerd):
 
 | Rol | Rechten |
 |-----|---------|
@@ -236,7 +236,7 @@ Een complete Postman collectie is beschikbaar: `Collection__BA_samjsn_postman_co
 - JWT tokens zijn 24 uur geldig
 - Bestandsupload is gelimiteerd tot 5MB
 - Geen implementatie van wachtwoord reset functionaliteit
-- BACKOFFICE rol is niet geÃ¯mplementeerd
+- BACKOFFICE rol is niet geïmplementeerd
 - Geen onderdelen/voorraad beheer
 
 ## GitHub Repository
